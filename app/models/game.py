@@ -8,7 +8,6 @@ from sqlalchemy.sql import func
 from app.db.base import Base
 
 PLATFORM_CHOICES = ("playstation", "xbox", "pc", "mobile")
-GAME_TYPE_CHOICES = ("mmo", "rpg", "mmorpg", "sports")
 
 
 class Game(Base):
