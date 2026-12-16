@@ -7,7 +7,7 @@ from sqlalchemy.sql import func
 
 from app.db.base import Base
 
-PLATFORM_CHOICES = ("playstation", "xbox", "pc", "mobile")
+PLATFORM_CHOICES = ("playstation", "xbox", "pc", "mobile", "cross-platform")
 
 
 class Game(Base):

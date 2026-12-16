@@ -3,9 +3,23 @@ from typing import Annotated, Literal
 from urllib.parse import urlsplit
 from uuid import UUID
 
-from pydantic import AfterValidator, BaseModel, Field, StringConstraints
+from pydantic import AfterValidator, BaseModel, BeforeValidator, Field, StringConstraints
 
-Platform = Literal["playstation", "xbox", "pc", "mobile"]
+
+def _normalize_platform(value: object) -> object:
+    """Lowercase and map spellings like "Cross Platform" or "crossplatform" to "cross-platform"."""
+    if not isinstance(value, str):
+        return value
+    value = value.strip().lower()
+    if value.replace(" ", "").replace("_", "").replace("-", "") == "crossplatform":
+        return "cross-platform"
+    return value
+
+
+Platform = Annotated[
+    Literal["playstation", "xbox", "pc", "mobile", "cross-platform"],
+    BeforeValidator(_normalize_platform),
+]
 # Free text (e.g. "fps", "battle royale"), lowercased so the /game/list/ filter matches
 # regardless of case. 20 characters fits the games.game_type column.
 GameType = Annotated[str, StringConstraints(strip_whitespace=True, to_lower=True, min_length=1, max_length=20)]
