@@ -3,10 +3,12 @@ from typing import Annotated, Literal
 from urllib.parse import urlsplit
 from uuid import UUID
 
-from pydantic import AfterValidator, BaseModel, Field
+from pydantic import AfterValidator, BaseModel, Field, StringConstraints
 
 Platform = Literal["playstation", "xbox", "pc", "mobile"]
-GameType = Literal["mmo", "rpg", "mmorpg", "sports"]
+# Free text (e.g. "fps", "battle royale"), lowercased so the /game/list/ filter matches
+# regardless of case. 20 characters fits the games.game_type column.
+GameType = Annotated[str, StringConstraints(strip_whitespace=True, to_lower=True, min_length=1, max_length=20)]
 
 
 def _validate_banner(value: str) -> str:

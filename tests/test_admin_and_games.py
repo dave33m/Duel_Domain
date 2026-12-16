@@ -143,11 +143,26 @@ async def test_match_mode_ids_are_stable_across_updates(admin):
     assert modes["3 v 3"] not in ids.values()
 
 
+async def test_game_type_accepts_any_text(client, admin):
+    r = await admin.post("/game/create/", json={**GAME_PAYLOAD, "name": "Valorant", "game_type": "  FPS "})
+    assert r.status_code == 201, r.text
+    game_id = r.json()["game_id"]
+    assert r.json()["game_type"] == "fps"
+
+    listed = (await client.get("/game/list/?game_type=FPS")).json()["games"]
+    assert [g["id"] for g in listed] == [game_id]
+
+    r = await admin.put(f"/game/{game_id}/update/", json={"game_type": "Battle Royale"})
+    assert r.status_code == 200, r.text
+    assert r.json()["game_type"] == "battle royale"
+
+
 async def test_game_fields_are_validated(admin):
     too_many_modes = [{"name": f"Mode {n}", "description": "X"} for n in range(4)]
 
     for body in [
-        {**GAME_PAYLOAD, "game_type": "fps"},
+        {**GAME_PAYLOAD, "game_type": ""},
+        {**GAME_PAYLOAD, "game_type": "x" * 21},
         {**GAME_PAYLOAD, "match_modes": []},
         {**GAME_PAYLOAD, "match_modes": too_many_modes},
         {**GAME_PAYLOAD, "banner": "not-a-url"},
