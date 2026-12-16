@@ -157,6 +157,23 @@ async def test_game_type_accepts_any_text(client, admin):
     assert r.json()["game_type"] == "battle royale"
 
 
+async def test_cross_platform_games(client, admin):
+    r = await admin.post(
+        "/game/create/", json={**GAME_PAYLOAD, "name": "Fortnite", "platform": "Cross Platform"}
+    )
+    assert r.status_code == 201, r.text
+    game_id = r.json()["game_id"]
+    assert r.json()["platform"] == "cross-platform"
+
+    for spelling in ["cross-platform", "crossplatform", "CROSS_PLATFORM"]:
+        listed = (await client.get(f"/game/list/?platform={spelling}")).json()["games"]
+        assert [g["id"] for g in listed] == [game_id]
+
+    r = await admin.put(f"/game/{game_id}/update/", json={"platform": "PC"})
+    assert r.status_code == 200, r.text
+    assert r.json()["platform"] == "pc"
+
+
 async def test_game_fields_are_validated(admin):
     too_many_modes = [{"name": f"Mode {n}", "description": "X"} for n in range(4)]
 
